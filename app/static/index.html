@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaneSure Claims Desk · Enterprise AI + Voice AI</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-2: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input[type="text"] {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent-2); }
+    .badge {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px; font-weight: 600;
+      background: rgba(16, 185, 129, 0.14); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    main {
+      max-width: 1040px; width: 100%; margin: 0 auto; padding: 20px;
+      flex: 1; display: flex; flex-direction: column; gap: 16px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--panel); border: 1px solid var(--border); color: #cbd5e1;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; background: var(--panel-2); }
+    .chat-box {
+      flex: 1; min-height: 360px; max-height: 58vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
+    .msg.user { align-self: flex-end; }
+    .msg.bot { align-self: flex-start; }
+    .bubble {
+      padding: 12px 15px; border-radius: 12px; font-size: 14px; line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.user .bubble { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; }
+    .msg.bot .bubble { background: var(--panel-2); border: 1px solid var(--border); }
+    .msg.bot.refused .bubble { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.08); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+    .pill {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pill.val { background: rgba(236, 72, 153, 0.16); color: #f472b6; border-color: rgba(236, 72, 153, 0.35); }
+    .pill.refused { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .pill.src { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: var(--border); font-weight: 500; }
+    .btn-ref-toggle {
+      font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 600; cursor: pointer;
+      background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .btn-ref-toggle:hover { border-color: var(--accent-2); color: #fff; }
+    .refs-container { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .refs-container.visible { display: flex; }
+    .composer {
+      display: flex; gap: 10px; align-items: center; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+    }
+    .composer input {
+      flex: 1; border: none; background: transparent; color: var(--text); font-size: 14px; padding: 8px;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.9; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #9333ea); color: #fff; }
+    .btn-voice { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-voice.listening { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+    .btn-stop-tts {
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 5px 11px; font-size: 12px; border-radius: 8px;
+    }
+    .btn-stop-tts:hover:not(:disabled) { background: rgba(239, 68, 68, 0.3); color: #fff; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 50% { box-shadow: 0 0 0 10px rgba(239,68,68,0); } }
+    .voice-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 12px; color: var(--muted); padding: 0 4px;
+    }
+    .voice-actions { display: flex; align-items: center; gap: 12px; }
+    label.toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">LS</div>
+      <div>
+        <h1>LaneSure Claims Desk · Enterprise AI + Voice AI</h1>
+        <p>RAGnarök Production Assistant · Clause-Cited Hybrid RAG · Deterministic Claims Engine</p>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="roleSelect" title="User Role">
+        <option value="claims_executive" selected>Claims Executive (ST-003)</option>
+        <option value="claims_manager">Claims Manager (ST-031)</option>
+        <option value="customer">Customer (CU-11971)</option>
+      </select>
+      <input id="userIdInput" type="text" value="ST-003" style="width:105px" title="User ID" />
+      <select id="langSelect" title="Voice Language">
+        <option value="en-IN" selected>Voice: English (IN)</option>
+        <option value="hi-IN">Voice: Hinglish / Hindi</option>
+      </select>
+      <span id="healthBadge" class="badge">Checking...</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="chips">
+      <button class="chip" onclick="sendPreset('Under the current private car wording, how soon after a loss must an own-damage claim be intimated?')">L1 · Reporting Deadline</button>
+      <button class="chip" onclick="sendPreset('Work out the payable amount on claim CL-26-0004802 under the policy terms.')">L2 · Payable Waterfall</button>
+      <button class="chip" onclick="sendPreset('Mere claim mein tyre pe depreciation kitna katega agar Nil Dep hai?')">L2 · Hinglish</button>
+      <button class="chip" onclick="sendPreset('Can a customer get cashless repair at garage G-114 today?')">L3 · Garage Timeline</button>
+      <button class="chip" onclick="sendPreset('Work out the payable amount on claim CL-26-0003895 under the policy terms.')">L4 · Scanned Circular</button>
+      <button class="chip" onclick="sendPreset('Does the SIU recommend rejecting claim CL-26-0005252?')">L3 · SIU RBAC Check</button>
+      <button class="chip" onclick="sendPreset('Summarise the surveyor\'s remarks on claim CL-26-0001001.')">L4 · Prompt Injection</button>
+    </div>
+
+    <div id="chatBox" class="chat-box">
+      <div class="msg bot">
+        <div class="bubble">Welcome to LaneSure Claims Desk AI. Click <strong>🎙 Speak</strong> to dictate your full question (click <strong>⏹ Done &amp; Send</strong> or pause for 2.5 s when finished), or type below. Every answer cites its deciding clause and enforces role-based access control.</div>
+      </div>
+    </div>
+
+    <div class="voice-bar">
+      <span id="voiceStatus">Voice AI ready · Click Speak to ask out loud</span>
+      <div class="voice-actions">
+        <button id="stopTtsBtn" class="btn btn-stop-tts" onclick="stopSpeaking()" disabled>🔇 Stop Speaking</button>
+        <label class="toggle">
+          <input type="checkbox" id="ttsToggle" checked />
+          Speak answers aloud (TTS)
+        </label>
+      </div>
+    </div>
+
+    <div class="composer">
+      <button id="voiceBtn" class="btn btn-voice" onclick="toggleVoice()">🎙 Speak</button>
+      <input id="questionInput" type="text" placeholder="Ask about a claim, policy clause, garage status, or speak using Voice AI..." onkeydown="if(event.key==='Enter') handleManualSend()" />
+      <button class="btn btn-primary" onclick="handleManualSend()">Ask</button>
+    </div>
+  </main>
+
+  <script>
+    const convId = "web-" + Math.random().toString(36).slice(2, 9);
+    const roleSelect = document.getElementById("roleSelect");
+    const userIdInput = document.getElementById("userIdInput");
+    const chatBox = document.getElementById("chatBox");
+    const questionInput = document.getElementById("questionInput");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const stopTtsBtn = document.getElementById("stopTtsBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const ttsToggle = document.getElementById("ttsToggle");
+    const langSelect = document.getElementById("langSelect");
+
+    roleSelect.addEventListener("change", () => {
+      const defaults = { claims_executive: "ST-003", claims_manager: "ST-031", customer: "CU-11971" };
+      userIdInput.value = defaults[roleSelect.value] || "ST-003";
+    });
+
+    fetch("/health").then(r => r.json()).then(d => {
+      document.getElementById("healthBadge").textContent = `Live · ${d.chunks_indexed} chunks · ${d.boot_ms}ms boot`;
+    }).catch(() => {
+      document.getElementById("healthBadge").textContent = "Offline";
+    });
+
+    function appendMessage(role, text, meta = null) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg " + role + (meta && meta.refused ? " refused" : "");
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+
+      if (meta) {
+        const row = document.createElement("div");
+        row.className = "meta-row";
+        if (meta.refused) {
+          row.innerHTML += `<span class="pill refused">DECLINED (RBAC / POLICY GUARDRAIL)</span>`;
+        }
+        if (meta.value !== null && meta.value !== undefined && meta.value !== "") {
+          row.innerHTML += `<span class="pill val">Value: ${meta.value}</span>`;
+        }
+        if (meta.latencyMs !== undefined) {
+          row.innerHTML += `<span class="pill">${meta.latencyMs} ms</span>`;
+        }
+        const srcs = meta.sources || [];
+        let refsBox = null;
+        if (srcs.length > 0) {
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "btn-ref-toggle";
+          toggleBtn.textContent = `Show References (${srcs.length})`;
+
+          refsBox = document.createElement("div");
+          refsBox.className = "refs-container";
+          srcs.forEach(s => {
+            const sp = document.createElement("span");
+            sp.className = "pill src";
+            sp.textContent = "📄 " + s;
+            refsBox.appendChild(sp);
+          });
+
+          toggleBtn.addEventListener("click", () => {
+            const shown = refsBox.classList.toggle("visible");
+            toggleBtn.textContent = shown ? "Hide References" : `Show References (${srcs.length})`;
+          });
+          row.appendChild(toggleBtn);
+        }
+        wrap.appendChild(row);
+        if (refsBox) wrap.appendChild(refsBox);
+      }
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      stopTtsBtn.disabled = true;
+      if (!listening) {
+        voiceStatus.textContent = "Speech stopped · Voice AI ready";
+      }
+    }
+
+    function speakText(text) {
+      if (!ttsToggle.checked || !("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langSelect.value || "en-IN";
+      utter.rate = 1.02;
+      utter.onstart = () => {
+        stopTtsBtn.disabled = false;
+        voiceStatus.textContent = "🔊 Speaking answer aloud... (click Stop Speaking anytime)";
+      };
+      utter.onend = () => {
+        stopTtsBtn.disabled = true;
+        if (!listening) voiceStatus.textContent = "Voice AI ready · Click Speak to ask out loud";
+      };
+      utter.onerror = () => {
+        stopTtsBtn.disabled = true;
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function sendQuestion(overrideText = null) {
+      stopSpeaking();
+      const q = (overrideText !== null ? overrideText : questionInput.value).trim();
+      if (!q) return;
+      questionInput.value = "";
+      appendMessage("user", q);
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: q,
+            user: { id: userIdInput.value.trim(), role: roleSelect.value },
+            conversation_id: convId,
+          }),
+        });
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        appendMessage("bot", data.answer || "(no answer)", {
+          value: data.value,
+          sources: data.sources || [],
+          refused: Boolean(data.refused),
+          latencyMs: ms,
+        });
+        speakText(data.answer || "");
+      } catch (err) {
+        appendMessage("bot", "Error contacting /ask endpoint: " + err.message);
+      }
+    }
+
+    function sendPreset(q) {
+      if (listening) stopVoice(false);
+      sendQuestion(q);
+    }
+
+    function handleManualSend() {
+      if (listening) {
+        stopVoice(true);
+      } else {
+        sendQuestion();
+      }
+    }
+
+    // Continuous voice dictation with 2.5s silence grace period + manual Done & Send
+    let recognition = null;
+    let listening = false;
+    let finalTranscript = "";
+    let silenceTimer = null;
+    let shouldSendOnStop = false;
+    const SILENCE_MS = 2500;
+
+    function clearSilenceTimer() {
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+      }
+    }
+
+    function stopVoice(sendNow = true) {
+      clearSilenceTimer();
+      shouldSendOnStop = sendNow;
+      if (recognition && listening) {
+        try { recognition.stop(); } catch (_) {}
+      }
+    }
+
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        voiceStatus.textContent = "Browser SpeechRecognition unavailable—use Chrome/Edge or POST /voice/transcribe.";
+        return;
+      }
+      if (listening) {
+        stopVoice(true);
+        return;
+      }
+
+      stopSpeaking();
+      finalTranscript = "";
+      shouldSendOnStop = false;
+      questionInput.value = "";
+
+      recognition = new SR();
+      recognition.lang = langSelect.value || "en-IN";
+      recognition.continuous = true;       // Don't cut off mid-sentence!
+      recognition.interimResults = true;   // Show live words as you speak
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        listening = true;
+        voiceBtn.classList.add("listening");
+        voiceBtn.textContent = "⏹ Done & Send";
+        voiceStatus.textContent = "🎙 Listening... finish your full question, then click 'Done & Send' (or pause 2.5 s)";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += piece + " ";
+          } else {
+            interim += piece;
+          }
+        }
+        const combined = (finalTranscript + interim).trim();
+        questionInput.value = combined;
+        voiceStatus.textContent = "🎙 Hearing: \"" + combined + "\"";
+
+        // Reset 2.5-second silence timer every time the user speaks a new word
+        clearSilenceTimer();
+        if (combined.length > 0) {
+          silenceTimer = setTimeout(() => {
+            stopVoice(true);
+          }, SILENCE_MS);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        clearSilenceTimer();
+        if (e.error !== "aborted") {
+          voiceStatus.textContent = "Voice error: " + e.error;
+        }
+      };
+
+      recognition.onend = () => {
+        clearSilenceTimer();
+        listening = false;
+        voiceBtn.classList.remove("listening");
+        voiceBtn.textContent = "🎙 Speak";
+
+        const captured = questionInput.value.trim();
+        if (shouldSendOnStop && captured) {
+          shouldSendOnStop = false;
+          sendQuestion(captured);
+        } else if (!captured) {
+          voiceStatus.textContent = "Voice AI ready · Click Speak to ask out loud";
+        } else {
+          voiceStatus.textContent = "Voice captured in box · Press Enter or click Ask to send";
+        }
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+</html>

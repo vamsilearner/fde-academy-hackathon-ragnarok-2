@@ -1,0 +1,16 @@
+{"id": "R01", "source_kind": "text_pdf", "question": "Under current private car wording how soon must an own-damage claim be intimated?", "expect_file": "Policy_Wording_Private_Car_v5", "expect_clause": "F1"}
+{"id": "R02", "source_kind": "text_pdf", "question": "Does Nil Depreciation add-on remove depreciation on tyres and batteries?", "expect_file": "Addon_Covers_Wording", "expect_clause": "N2"}
+{"id": "R03", "source_kind": "text_pdf", "question": "What happens to No Claim Bonus NCB after a paid claim?", "expect_file": "Policy_Wording_Private_Car_v5", "expect_clause": "G2"}
+{"id": "R04", "source_kind": "text_pdf", "question": "What is the consumables cap under private car wording version 5?", "expect_file": "Policy_Wording_Private_Car_v5", "expect_clause": "C4A"}
+{"id": "R05", "source_kind": "text_pdf", "question": "I lost my RC book what can I submit instead like DigiLocker?", "expect_file": "Motor_Claims_Manual", "expect_clause": "3.4"}
+{"id": "R06", "source_kind": "text_pdf", "question": "What is the maximum towing reimbursement for flatbed recovery near Pune?", "expect_file": "Motor_Claims_Manual", "expect_clause": "7.3"}
+{"id": "R07", "source_kind": "text_pdf", "question": "Up to what garage estimate can a collision claim be assessed on photographs?", "expect_file": "Circular_LS-CL-2026-43", "expect_clause": ""}
+{"id": "R08", "source_kind": "text_pdf", "question": "Within how many days must LaneSure resolve a formal customer grievance?", "expect_file": "Grievance_Redressal_Policy", "expect_clause": "R2"}
+{"id": "R09", "source_kind": "scan", "question": "What is the intimation window for heavy rainfall flood losses in Pune Kolhapur Satara in November 2026?", "expect_file": "Circular_LS-CL-2026-41_scanned", "expect_clause": ""}
+{"id": "R10", "source_kind": "scan", "question": "What is the Claims Executive approval authority limit for flood claims in Region West-3?", "expect_file": "Circular_LS-CL-2026-44_scanned", "expect_clause": ""}
+{"id": "R11", "source_kind": "scan", "question": "What depreciation applies to plastic parts for policies starting on or after 1 January 2027?", "expect_file": "Rate_Card_Addendum_RC-2027-01", "expect_clause": ""}
+{"id": "R12", "source_kind": "image", "question": "What odometer reading was recorded on the surveyor field note for claim CL-26-0002811?", "expect_file": "SV-26-0002811_field_note", "expect_clause": ""}
+{"id": "R13", "source_kind": "image", "question": "At what time did the collision happen in the customer chat screenshot for CL-26-0001886?", "expect_file": "chat_screenshot_CL-26-0001886", "expect_clause": ""}
+{"id": "R14", "source_kind": "audio", "question": "When did the customer register a formal complaint on the recorded helpline call for CL-26-0003158?", "expect_file": "helpline_recording_0412", "expect_clause": ""}
+{"id": "R15", "source_kind": "spreadsheet", "question": "What labour rate does LaneSure allow for painting per panel by city tier?", "expect_file": "Labour_Rate_Card_2026", "expect_clause": "Rates_2026"}
+{"id": "R16", "source_kind": "word", "question": "How often must the claims desk update a customer while a claim is open?", "expect_file": "04_Claims_Desk_SOP", "expect_clause": "6"}
