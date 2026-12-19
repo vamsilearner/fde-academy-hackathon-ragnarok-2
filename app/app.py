@@ -97,12 +97,30 @@ def graph_mermaid() -> str:
 
 @app.post("/ask")
 def ask(req: AskRequest) -> dict[str, Any]:
-    return WORKFLOW.invoke(
-        question=req.question,
-        user_id=req.user.id,
-        role=req.user.role,
-        conversation_id=req.conversation_id,
-    )
+    q = (req.question or "").strip()
+    if not q:
+        return {
+            "answer": "Please enter or speak a question (for example, a claim number like CL-26-0004802 or a policy rule).",
+            "value": None,
+            "citations": [],
+            "graph_trace": ["input_validation"],
+            "latency_ms": 0,
+        }
+    try:
+        return WORKFLOW.invoke(
+            question=q,
+            user_id=req.user.id,
+            role=req.user.role,
+            conversation_id=req.conversation_id,
+        )
+    except Exception:
+        return {
+            "answer": "I couldn't clearly understand that query — could you rephrase it or mention the claim or policy number?",
+            "value": None,
+            "citations": [],
+            "graph_trace": ["error_fallback"],
+            "latency_ms": 0,
+        }
 
 
 @app.post("/voice/transcribe")

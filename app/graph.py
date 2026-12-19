@@ -128,20 +128,33 @@ class ClaimsWorkflowGraph:
     def _hybrid_rag_node(self, state: ClaimsGraphState) -> ClaimsGraphState:
         trace = list(state.get("trace_nodes") or [])
         trace.append("hybrid_rag")
-        # Execute LangChain BaseRetriever so retrieval spans are captured cleanly
-        docs = self.lc_retriever.invoke(state["question"])
-        sources = [d.metadata.get("source", "") for d in docs if d.metadata.get("source")]
+        sources: List[str] = []
+        try:
+            self.lc_retriever.role = state.get("role", "claims_executive")
+            docs = self.lc_retriever.invoke(state["question"])
+            sources = [d.metadata.get("source", "") for d in docs if d.metadata.get("source")]
+        except Exception:
+            sources = []
 
-        # Synthesize via verified clause-grounded orchestrator + LangChain LLM fallback
+        # Normalize common voice STT typos (e.g. 'approvate', 'abrohi') for smooth follow-up handling
+        q_clean = state["question"]
+        q_low = q_clean.lower()
+        if any(w in q_low for w in ("approvate", "abrohi", "approv it", "approv")):
+            if "approve" not in q_low:
+                q_clean = q_clean + " (who can approve this claim?)"
+
         res = self.assistant.ask(
-            question=state["question"],
+            question=q_clean,
             user_id=state["user_id"],
             role=state["role"],
             conversation_id=state.get("conversation_id") or None,
         )
+        ans = (res.get("answer") or "").strip()
+        if not ans:
+            ans = "I didn't quite catch that — could you rephrase your question or include a claim or policy number?"
         return {
             "retrieved_sources": sources,
-            "answer": res.get("answer", ""),
+            "answer": ans,
             "value": res.get("value"),
             "citations": res.get("citations") or [],
             "trace_nodes": trace,

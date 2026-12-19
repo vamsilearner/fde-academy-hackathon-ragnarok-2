@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any, List, Optional
 
+from pydantic import ConfigDict
+
 from retrieval import HybridRetriever
 
 try:
@@ -33,31 +35,25 @@ except ImportError:  # Offline test fallback when langchain-core is not installe
 class LaneSureHybridRetriever(BaseRetriever):
     """Enterprise LangChain BaseRetriever wrapping Hybrid BM25 + TF-IDF Cosine + RRF + Cross-Ref."""
 
-    retriever: Any
-    top_k: int = 5
-    include_competitor: bool = False
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    class Config:
-        arbitrary_types_allowed = True
+    retriever: Any
+    role: str = "claims_executive"
+    top_k: int = 5
 
     def __init__(
         self,
         retriever: HybridRetriever,
+        role: str = "claims_executive",
         top_k: int = 5,
-        include_competitor: bool = False,
         **kwargs: Any,
     ) -> None:
         if LANGCHAIN_AVAILABLE:
-            super().__init__(
-                retriever=retriever,
-                top_k=top_k,
-                include_competitor=include_competitor,
-                **kwargs,
-            )
+            super().__init__(retriever=retriever, role=role, top_k=top_k, **kwargs)
         else:
             self.retriever = retriever
+            self.role = role
             self.top_k = top_k
-            self.include_competitor = include_competitor
 
     def _get_relevant_documents(
         self,
@@ -65,11 +61,7 @@ class LaneSureHybridRetriever(BaseRetriever):
         *,
         run_manager: Optional[CallbackManagerForRetrieverRun] = None,
     ) -> List[Document]:
-        hits = self.retriever.search(
-            query,
-            top_k=self.top_k,
-            include_competitor=self.include_competitor,
-        )
+        hits = self.retriever.search(query, role=self.role, top_k=self.top_k)
         docs: List[Document] = []
         for rank, item in enumerate(hits, start=1):
             chunk = item[0] if isinstance(item, tuple) else item
